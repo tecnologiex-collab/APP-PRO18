@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro 18 — Cross Training & Hyrox Tracker</title>
+  <style>
+    /* =====================================================================
+       VARIABLES Y ESTILOS BASE (CSS PURO EMBEBIDO - ALTO CONTRASTE)
+       ===================================================================== */
+    :root {
+      --bg-main: #0B0F17;
+      --bg-card: #131A26;
+      --bg-elevated: #1A2333;
+      --bg-input: #090D14;
+      --border: #263248;
+      --border-light: #334360;
+      --accent: #F97316;
+      --accent-hover: #FB923C;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --secondary: #10B981;
+      --secondary-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       COMPONENTES REUTILIZABLES (TARJETAS, BOTONES, INPUTS, BADGES)
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F97316, #EA580C);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #FB923C, #F97316);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #051B11;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .input-field {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      transition: border-color 0.15s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-orange {
+      background-color: var(--accent-soft);
+      color: #FDBA74;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    .badge-emerald {
+      background-color: var(--secondary-soft);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-soft);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* =====================================================================
+       PANTALLA DE LOGIN (ACCESO GOOGLE / GMAIL)
+       ===================================================================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.10), transparent 45%),
+        var(--bg-main);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #F97316, #DC2626);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .preset-account-btn {
+      width: 100%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .preset-account-btn:hover {
+      border-color: var(--accent);
+      background-color: #212C40;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F97316, #EA580C);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       CABECERA FIJA Y NAVEGACIÓN POR PESTAÑAS
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .quick-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-tabs-bar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 0;
+      min-width: max-content;
+    }
+
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background-color: var(--bg-elevated);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #F97316, #EA580C);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
+    }
+
+    .main-content {
+      padding-top: 24px;
+      padding-bottom: 64px;
+    }
+
+    /* =====================================================================
+       GRIDS Y LAYOUTS RESPONSIVOS
+       ===================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+
+    /* =====================================================================
+       SELECTOR DE FECHA Y EJEMPLOS DE ENTRENO
+       ===================================================================== */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+
+    .date-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .date-chip.active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .date-input-native {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      color-scheme: dark;
+    }
+
+    .preset-wod-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wod-chip {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .wod-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    /* =====================================================================
+       TARJETA RESUMEN, MAPA DE CALOR MUSCULAR Y BANNER HAMBURGUESAS/CERVEZAS
+       ===================================================================== */
+    .summary-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .summary-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .muscle-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .intensity-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .heatmap-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .heatmap-bodies {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .heatmap-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .fun-equivalence-banner {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.18), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .fun-stat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fun-emoji {
+      font-size: 32px;
+    }
+
+    /* =====================================================================
+       BARRAS DE PROGRESO PARA RETOS
+       ===================================================================== */
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F97316, #10B981);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* =====================================================================
+       MODALES Y TOASTS
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(4, 7, 13, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--secondary);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast-box.error {
+      border-color: var(--danger);
+    }
+
+    /* Tablas limpias */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="toast-box hidden"></div>
+
+  <!-- =====================================================================
+       VISTA 0: PANTALLA DE ACCESO (GOOGLE / GMAIL)
+       ===================================================================== -->
+  <section id="auth-screen" class="login-wrapper">
+    <div class="login-box">
+      <div class="brand-logo">
+        <div class="brand-icon">🔥</div>
+        <div>
+          <h1 class="brand-title">PRO <span>18</span></h1>
+          <p style="font-size: 11px; color: var(--text-muted); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">
+            Cross Training &amp; Hyrox AI
+          </p>
+        </div>
+      </div>
+
+      <p style="text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
+        Analiza tus entrenamientos con IA, visualiza tu mapa de calor muscular, registra tus PRs y compite quemando hamburguesas y cervezas con tu grupo.
+      </p>
+
+      <p style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; letter-spacing: 0.05em;">
+        Acceso rápido con cuentas Gmail del Box
+      </p>
+
+      <div id="preset-accounts-list"></div>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin: 18px 0;">
+        <div style="height: 1px; background: var(--border); flex: 1;"></div>
+        <span style="font-size: 11px; color: var(--text-dim); font-weight: 700;">O ENTRA CON TU GMAIL</span>
+        <div style="height: 1px; background: var(--border); flex: 1;"></div>
+      </div>
+
+      <form id="custom-gmail-form" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="text" id="login-name" class="input-field" placeholder="Tu nombre (ej. Carlos Gómez)" required />
+        <input type="email" id="login-email" class="input-field" placeholder="tu.correo@gmail.com" required />
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 13px;">
+          <span>Continuar con Google (Gmail)</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       APLICACIÓN PRINCIPAL AUTENTICADA
+       ===================================================================== -->
+  <div id="app-shell" class="hidden">
+    <!-- CABECERA FIJA -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="brand-icon" style="width: 36px; height: 36px; font-size: 18px; border-radius: 10px;">🔥</div>
+          <span style="font-size: 22px; font-weight: 900; letter-spacing: -0.02em;">
+            PRO <span style="color: var(--accent);">18</span>
+          </span>
+        </div>
+
+        <!-- MÉTRICAS ACUMULADAS RÁPIDAS -->
+        <div class="quick-metrics">
+          <span class="metric-pill" id="header-kcal-pill">🔥 0 kcal</span>
+          <span class="metric-pill" style="border-color: rgba(249, 115, 22, 0.4); color: #FDBA74;" id="header-burgers-pill">🍔 0.0</span>
+          <span class="metric-pill" style="border-color: rgba(245, 158, 11, 0.4); color: #FCD34D;" id="header-beers-pill">🍺 0.0</span>
+        </div>
+
+        <!-- USUARIO ACTUAL Y SALIR -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); padding: 4px 10px 4px 6px; border-radius: 999px;">
+            <div class="avatar-circle" id="header-avatar" style="width: 28px; height: 28px; font-size: 12px;">A</div>
+            <span id="header-username" style="font-size: 12px; font-weight: 700;">Atleta</span>
+          </div>
+          <button type="button" id="logout-btn" class="btn-secondary" style="padding: 7px 11px; font-size: 12px;" title="Cambiar de cuenta / Salir">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DE PESTAÑAS -->
+    <nav class="nav-tabs-bar">
+      <div class="container nav-tabs-list">
+        <button type="button" class="tab-btn active" data-tab="log">⚡ Registrar WOD</button>
+        <button type="button" class="tab-btn" data-tab="history">🏆 Historial y PRs</button>
+        <button type="button" class="tab-btn" data-tab="analytics">📊 Analíticas</button>
+        <button type="button" class="tab-btn" data-tab="challenges">🔥 Retos</button>
+        <button type="button" class="tab-btn" data-tab="friends">👥 Compañeros</button>
+      </div>
+    </nav>
+
+    <!-- CONTENIDO DE LAS 5 VISTAS -->
+    <main class="container main-content">
+
+      <!-- ===================================================================
+           1. PESTAÑA: REGISTRAR WOD (IA EN 2 PASOS + MAPA DE CALOR)
+           =================================================================== -->
+      <section id="view-log">
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <h2 style="font-size: 20px; font-weight: 800;">Registrar Entrenamiento del Día</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">
+                Escribe tu sesión de Cross Training o Hyrox. La IA detectará los ejercicios con peso y te preguntará las cargas.
+              </p>
+            </div>
+
+            <!-- SELECTOR DE FECHA (HOY, AYER Y CALENDARIO SIN FUTURO) -->
+            <div class="date-bar">
+              <button type="button" class="date-chip active" id="date-today-btn">Hoy</button>
+              <button type="button" class="date-chip" id="date-yesterday-btn">Ayer</button>
+              <input type="date" id="workout-date-input" class="date-input-native" aria-label="Fecha del entrenamiento" />
+            </div>
+          </div>
+
+          <!-- BOTONES RÁPIDOS DE EJEMPLO -->
+          <div class="preset-wod-chips">
+            <button type="button" class="wod-chip" data-preset="AMRAP 15: 5 Power Clean, 10 Burpees, 15 Wall Balls, 200m Run">
+              + AMRAP Power Clean &amp; Wall Balls
+            </button>
+            <button type="button" class="wod-chip" data-preset="Hyrox Sim: 1000m SkiErg, 50m Sled Push, 80m Burpee Broad Jumps, 100 Wall Balls">
+              + Simulacro Hyrox
+            </button>
+            <button type="button" class="wod-chip" data-preset="For Time: 21-15-9 Dumbbell Snatch y Pull-ups">
+              + 21-15-9 Dumbbell Snatch
+            </button>
+            <button type="button" class="wod-chip" data-preset="Fuerza 5x5 Front Squat y 4 rondas de 12 Deadlift + 200m Farmers Carry">
+              + Fuerza Squat &amp; Deadlift
+            </button>
+          </div>
+
+          <textarea id="wod-textarea" rows="3" class="input-field" placeholder="Ej: AMRAP 15: 5 Power Clean, 10 Burpees, 15 Wall Balls, 200m Run..."></textarea>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+            <button type="button" id="analyze-wod-btn" class="btn-primary">
+              <span>✨ Analizar Entreno con IA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 2: REPREGUNTA DE PESOS POR EJERCICIO DETECTADO -->
+        <div id="step2-weights-card" class="card hidden" style="margin-top: 20px; border-color: var(--accent);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <span class="badge badge-orange">Paso 2 • Confirma tus pesos (kg)</span>
+              <h3 id="step2-title" style="font-size: 18px; font-weight: 800; margin-top: 6px;">Ejercicios detectados</h3>
+              <p id="step2-subtitle" style="font-size: 12px; color: var(--text-muted);"></p>
+            </div>
+          </div>
+
+          <div id="step2-inputs-grid" class="grid-2"></div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+            <button type="button" id="cancel-step2-btn" class="btn-secondary">Cancelar</button>
+            <button type="button" id="generate-summary-btn" class="btn-emerald">
+              <span>🔥 Generar Resumen y Mapa Muscular</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TARJETA RESUMEN DEL ENTRENAMIENTO RECIÉN GUARDADO O ÚLTIMO -->
+        <div id="latest-summary-container" style="margin-top: 22px;"></div>
+      </section>
+
+      <!-- ===================================================================
+           2. PESTAÑA: HISTORIAL Y RÉCORDS PERSONALES (PRs)
+           =================================================================== -->
+      <section id="view-history" class="hidden">
+        <!-- PANEL DE RÉCORDS PERSONALES -->
+        <div class="card" style="margin-bottom: 22px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <h2 style="font-size: 20px; font-weight: 800;">🏆 Tus Récords Personales (PRs)</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">
+                Pesos máximos históricos registrados automáticamente en cada movimiento.
+              </p>
+            </div>
+            <input type="text" id="pr-search-input" class="input-field" style="max-width: 240px; padding: 9px 12px;" placeholder="Filtrar ejercicio..." />
+          </div>
+
+          <div id="prs-grid" class="grid-3"></div>
+        </div>
+
+        <!-- DETALLE DESPLEGADO DE ENTRENAMIENTO SELECCIONADO DEL HISTORIAL -->
+        <div id="history-detail-container" style="margin-bottom: 22px;"></div>
+
+        <!-- LISTA CRONOLÓGICA DEL HISTORIAL -->
+        <div class="card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <div>
+              <h2 style="font-size: 20px; font-weight: 800;">📅 Historial de Entrenamientos</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">
+                Pulsa en cualquier sesión para ver su mapa de calor muscular o elimínala si hubo un error.
+              </p>
+            </div>
+          </div>
+
+          <div id="history-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           3. PESTAÑA: ANALÍTICAS (GRÁFICAS SVG SEMANAL, MENSUAL, ANUAL)
+           =================================================================== -->
+      <section id="view-analytics" class="hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">📊 Analíticas de Rendimiento</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              Evolución calórica, equivalencia en hamburguesas y cervezas, tonelaje y modalidades.
+            </p>
+          </div>
+
+          <div class="date-bar">
+            <button type="button" class="date-chip active" data-period="weekly">Semanal</button>
+            <button type="button" class="date-chip" data-period="monthly">Mensual</button>
+            <button type="button" class="date-chip" data-period="annual">Anual</button>
+          </div>
+        </div>
+
+        <!-- 5 TARJETAS KPI -->
+        <div id="analytics-kpis" class="grid-5" style="margin-bottom: 20px;"></div>
+
+        <!-- GRÁFICAS SVG -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 12px;">🔥 Gasto Calórico (kcal)</h3>
+            <div id="chart-calories-svg"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 12px;">🍔 Hamburguesas vs 🍺 Cervezas Quemadas</h3>
+            <div id="chart-burgers-beers-svg"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 12px;">🏋️ Distribución de Trabajo por Modalidad</h3>
+          <div id="chart-modalities-svg"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           4. PESTAÑA: RETOS CONJUNTOS Y PROPIOS (100% EDITABLES)
+           =================================================================== -->
+      <section id="view-challenges" class="hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">🔥 Retos Conjuntos y Propios</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              Crea o edita objetivos semanales individuales, metas grupales de hamburguesas/cervezas o retos personales.
+            </p>
+          </div>
+          <button type="button" id="open-new-challenge-btn" class="btn-primary">
+            <span>+ Crear Reto Propio</span>
+          </button>
+        </div>
+
+        <div id="challenges-grid" class="grid-2"></div>
+      </section>
+
+      <!-- ===================================================================
+           5. PESTAÑA: COMPAÑEROS Y COMPARATIVA CARA A CARA
+           =================================================================== -->
+      <section id="view-friends" class="hidden">
+        <div class="card" style="margin-bottom: 20px;">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">👥 Buscar Compañeros del Box</h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+            Busca por nombre o cuenta Gmail para comparar entrenamientos, hamburguesas, cervezas y récords personales (PRs).
+          </p>
+          <input type="text" id="friend-search-input" class="input-field" placeholder="Buscar por nombre o correo Gmail..." />
+        </div>
+
+        <!-- COMPARATIVA CARA A CARA -->
+        <div id="friend-comparison-box" class="hidden" style="margin-bottom: 20px;"></div>
+
+        <!-- LISTA DE COMPAÑEROS -->
+        <div id="friends-list-grid" class="grid-2"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: CREAR / EDITAR RETO
+       ===================================================================== -->
+  <div id="challenge-modal" class="modal-backdrop hidden">
+    <form id="challenge-form" class="modal-dialog">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <h3 id="challenge-modal-title" style="font-size: 18px; font-weight: 800;">Crear Reto Propio</h3>
+        <button type="button" id="close-challenge-modal-btn" class="btn-secondary" style="padding: 5px 10px;">✕</button>
+      </div>
+
+      <input type="hidden" id="challenge-edit-id" value="" />
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+            Título del reto
+          </label>
+          <input type="text" id="ch-title" class="input-field" placeholder="Ej: Constancia Pro 18: Mínimo 4 sesiones/semana" required />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+              Modalidad
+            </label>
+            <select id="ch-mode" class="input-field">
+              <option value="weekly_min">Mínimo individual por semana</option>
+              <option value="group_coop">Meta cooperativa grupal</option>
+              <option value="personal">Objetivo personal</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+              Métrica a medir
+            </label>
+            <select id="ch-metric" class="input-field">
+              <option value="sessions">Sesiones entrenadas</option>
+              <option value="burgers">Hamburguesas 🍔</option>
+              <option value="beers">Cervezas 🍺</option>
+              <option value="calories">Calorías (kcal)</option>
+              <option value="tonnage">Tonelaje (kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+              Objetivo numérico
+            </label>
+            <input type="number" id="ch-target" class="input-field" min="1" step="any" value="4" required />
+          </div>
+
+          <div>
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+              Período
+            </label>
+            <select id="ch-period" class="input-field">
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+              <option value="all">Acumulado total</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+            Descripción / Premio o castigo simbólico
+          </label>
+          <textarea id="ch-desc" rows="2" class="input-field" placeholder="Ej: Quien no llegue al objetivo invita a la primera ronda..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+          <button type="button" id="cancel-challenge-modal-btn" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Reto</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: CONFIRMACIÓN DE BORRADO SEGURO DE ENTRENAMIENTO
+       ===================================================================== -->
+  <div id="delete-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog" style="max-width: 420px;">
+      <h3 style="font-size: 18px; font-weight: 800; color: #FCA5A5; margin-bottom: 8px;">
+        🗑️ ¿Eliminar este entrenamiento?
+      </h3>
+      <p id="delete-modal-text" style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+        Se recalcularán automáticamente tus calorías, hamburguesas, cervezas, gráficas, retos y Récords Personales (PRs).
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="cancel-delete-btn" class="btn-secondary">Cancelar</button>
+        <button type="button" id="confirm-delete-btn" class="btn-danger" style="background: var(--danger); color: #FFF; padding: 10px 16px; font-size: 13px;">
+          Eliminar definitivamente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA COMPLETA DE LA APLICACIÓN PRO 18 (JS PURO AUTOCONTENIDO)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pro18_state_v3';
+      const KCAL_BURGER = 500;
+      const KCAL_BEER = 150;
+
+      // Intensidades anatómicas exactas especificadas
+      const INTENSITY_COLORS = {
+        'Muy Intenso': '#EF4444',
+        'Intenso': '#F97316',
+        'Alto': '#EAB308',
+        'Moderado': '#38BDF8',
+        'Leve': '#334155',
+        'Sin trabajo': '#1E293B'
+      };
+
+      const INTENSITY_RANK = {
+        'Muy Intenso': 5,
+        'Intenso': 4,
+        'Alto': 3,
+        'Moderado': 2,
+        'Leve': 1,
+        'Sin trabajo': 0
+      };
+
+      const MUSCLE_NAMES = {
+        quads: 'Cuádriceps',
+        hamstrings: 'Isquiotibiales',
+        glutes: 'Glúteos',
+        core: 'Core',
+        shoulders: 'Hombros',
+        lats: 'Espalda / Dorsales',
+        lowerBack: 'Lumbar',
+        chest: 'Pecho',
+        triceps: 'Tríceps',
+        biceps: 'Bíceps',
+        calves: 'Gemelos'
+      };
+
+      // Base de datos de reconocimiento inteligente de ejercicios de Cross Training e Hyrox
+      const EXERCISE_KB = [
+        {
+          patterns: ['power clean', 'hang power clean'],
+          name: 'Power Clean',
+          needsWeight: true,
+          defaultReps: 25,
+          suggestedKg: 55,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { quads: 'Intenso', glutes: 'Muy Intenso', hamstrings: 'Intenso', lowerBack: 'Intenso', lats: 'Alto', shoulders: 'Alto', core: 'Intenso', biceps: 'Moderado' }
+        },
+        {
+          patterns: ['clean & jerk', 'clean and jerk', 'squat clean'],
+          name: 'Clean & Jerk',
+          needsWeight: true,
+          defaultReps: 20,
+          suggestedKg: 60,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { quads: 'Muy Intenso', glutes: 'Muy Intenso', shoulders: 'Muy Intenso', triceps: 'Intenso', lowerBack: 'Intenso', core: 'Intenso', calves: 'Moderado' }
+        },
+        {
+          patterns: ['dumbbell snatch', 'db snatch'],
+          name: 'Dumbbell Snatch',
+          needsWeight: true,
+          defaultReps: 45,
+          suggestedKg: 22.5,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { shoulders: 'Muy Intenso', glutes: 'Intenso', hamstrings: 'Intenso', lowerBack: 'Alto', lats: 'Alto', core: 'Intenso', quads: 'Alto' }
+        },
+        {
+          patterns: ['snatch', 'power snatch', 'squat snatch'],
+          name: 'Snatch',
+          needsWeight: true,
+          defaultReps: 25,
+          suggestedKg: 45,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { shoulders: 'Muy Intenso', lats: 'Intenso', glutes: 'Muy Intenso', quads: 'Intenso', hamstrings: 'Intenso', lowerBack: 'Intenso', core: 'Muy Intenso' }
+        },
+        {
+          patterns: ['thruster', 'thrusters'],
+          name: 'Thrusters',
+          needsWeight: true,
+          defaultReps: 45,
+          suggestedKg: 42.5,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { quads: 'Muy Intenso', shoulders: 'Muy Intenso', glutes: 'Intenso', triceps: 'Intenso', core: 'Intenso', chest: 'Moderado' }
+        },
+        {
+          patterns: ['deadlift', 'peso muerto'],
+          name: 'Deadlift',
+          needsWeight: true,
+          defaultReps: 36,
+          suggestedKg: 90,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { hamstrings: 'Muy Intenso', glutes: 'Muy Intenso', lowerBack: 'Muy Intenso', lats: 'Intenso', core: 'Intenso', quads: 'Moderado' }
+        },
+        {
+          patterns: ['front squat'],
+          name: 'Front Squat',
+          needsWeight: true,
+          defaultReps: 25,
+          suggestedKg: 70,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { quads: 'Muy Intenso', glutes: 'Intenso', core: 'Muy Intenso', lowerBack: 'Alto', shoulders: 'Moderado' }
+        },
+        {
+          patterns: ['back squat', 'squat'],
+          name: 'Back Squat',
+          needsWeight: true,
+          defaultReps: 30,
+          suggestedKg: 85,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { quads: 'Muy Intenso', glutes: 'Muy Intenso', hamstrings: 'Alto', core: 'Intenso', lowerBack: 'Alto' }
+        },
+        {
+          patterns: ['wall ball', 'wall balls'],
+          name: 'Wall Balls',
+          needsWeight: true,
+          defaultReps: 75,
+          suggestedKg: 9,
+          modality: 'Hyrox/Cardio',
+          muscles: { quads: 'Muy Intenso', glutes: 'Intenso', shoulders: 'Muy Intenso', triceps: 'Alto', core: 'Intenso', calves: 'Moderado' }
+        },
+        {
+          patterns: ['sled push', 'empuje de trineo'],
+          name: 'Sled Push',
+          needsWeight: true,
+          defaultReps: 4,
+          suggestedKg: 125,
+          modality: 'Hyrox/Cardio',
+          muscles: { quads: 'Muy Intenso', calves: 'Muy Intenso', glutes: 'Intenso', core: 'Intenso', shoulders: 'Alto', chest: 'Moderado' }
+        },
+        {
+          patterns: ['sled pull', 'arrastre de trineo'],
+          name: 'Sled Pull',
+          needsWeight: true,
+          defaultReps: 4,
+          suggestedKg: 90,
+          modality: 'Hyrox/Cardio',
+          muscles: { lats: 'Muy Intenso', biceps: 'Intenso', hamstrings: 'Intenso', lowerBack: 'Intenso', core: 'Intenso', glutes: 'Alto' }
+        },
+        {
+          patterns: ['farmers carry', 'farmer carry'],
+          name: 'Farmers Carry',
+          needsWeight: true,
+          defaultReps: 4,
+          suggestedKg: 24,
+          modality: 'Hyrox/Cardio',
+          muscles: { core: 'Muy Intenso', lats: 'Intenso', lowerBack: 'Intenso', calves: 'Alto', glutes: 'Alto', shoulders: 'Alto' }
+        },
+        {
+          patterns: ['kettlebell swing', 'kb swing', 'kettlebell'],
+          name: 'Kettlebell Swings',
+          needsWeight: true,
+          defaultReps: 60,
+          suggestedKg: 24,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { glutes: 'Muy Intenso', hamstrings: 'Muy Intenso', lowerBack: 'Intenso', shoulders: 'Alto', core: 'Intenso' }
+        },
+        {
+          patterns: ['lunges', 'sandbag lunges', 'zancadas'],
+          name: 'Sandbag Lunges',
+          needsWeight: true,
+          defaultReps: 50,
+          suggestedKg: 20,
+          modality: 'Hyrox/Cardio',
+          muscles: { quads: 'Muy Intenso', glutes: 'Muy Intenso', hamstrings: 'Intenso', core: 'Intenso', calves: 'Alto', lowerBack: 'Alto' }
+        },
+        {
+          patterns: ['devil press'],
+          name: 'Devil Press',
+          needsWeight: true,
+          defaultReps: 30,
+          suggestedKg: 15,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { shoulders: 'Muy Intenso', chest: 'Intenso', glutes: 'Intenso', lowerBack: 'Intenso', core: 'Muy Intenso', triceps: 'Alto' }
+        },
+        {
+          patterns: ['push press', 'shoulder to overhead'],
+          name: 'Push Press',
+          needsWeight: true,
+          defaultReps: 35,
+          suggestedKg: 50,
+          modality: 'Fuerza/Halterofilia',
+          muscles: { shoulders: 'Muy Intenso', triceps: 'Intenso', quads: 'Alto', core: 'Intenso', calves: 'Moderado' }
+        },
+        // Ejercicios sin carga externa pero con alto impacto calórico y muscular
+        {
+          patterns: ['burpee broad jump', 'burpees', 'burpee'],
+          name: 'Burpees',
+          needsWeight: false,
+          defaultReps: 50,
+          suggestedKg: 0,
+          modality: 'Hyrox/Cardio',
+          muscles: { chest: 'Intenso', shoulders: 'Intenso', triceps: 'Alto', quads: 'Intenso', core: 'Muy Intenso', calves: 'Alto' }
+        },
+        {
+          patterns: ['skierg', 'ski erg'],
+          name: 'SkiErg',
+          needsWeight: false,
+          defaultReps: 1000,
+          suggestedKg: 0,
+          modality: 'Hyrox/Cardio',
+          muscles: { lats: 'Muy Intenso', triceps: 'Intenso', core: 'Muy Intenso', shoulders: 'Alto', hamstrings: 'Moderado' }
+        },
+        {
+          patterns: ['row', 'remo'],
+          name: 'Remo (RowErg)',
+          needsWeight: false,
+          defaultReps: 1000,
+          suggestedKg: 0,
+          modality: 'Hyrox/Cardio',
+          muscles: { lats: 'Intenso', quads: 'Intenso', hamstrings: 'Alto', biceps: 'Alto', lowerBack: 'Alto', core: 'Alto' }
+        },
+        {
+          patterns: ['run', 'carrera', 'correr'],
+          name: 'Carrera (Run)',
+          needsWeight: false,
+          defaultReps: 1000,
+          suggestedKg: 0,
+          modality: 'Hyrox/Cardio',
+          muscles: { calves: 'Muy Intenso', quads: 'Intenso', hamstrings: 'Intenso', glutes: 'Alto', core: 'Moderado' }
+        },
+        {
+          patterns: ['pull-up', 'pull up', 'dominadas', 'chest to bar', 'muscle-up'],
+          name: 'Pull-Ups / Gimnásticos',
+          needsWeight: false,
+          defaultReps: 45,
+          suggestedKg: 0,
+          modality: 'Gimnásticos',
+          muscles: { lats: 'Muy Intenso', biceps: 'Muy Intenso', core: 'Intenso', shoulders: 'Alto' }
+        },
+        {
+          patterns: ['handstand', 'hspu', 'flexiones', 'push-up'],
+          name: 'Push-Ups / HSPU',
+          needsWeight: false,
+          defaultReps: 40,
+          suggestedKg: 0,
+          modality: 'Gimnásticos',
+          muscles: { shoulders: 'Muy Intenso', triceps: 'Muy Intenso', chest: 'Intenso', core: 'Intenso' }
+        }
+      ];
+
+      // =====================================================================
+      // UTILIDADES DE FECHA Y SEGURIDAD HTML
+      // =====================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getLocalDateStr(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatDateHuman(dateStr) {
+        const today = getLocalDateStr(0);
+        const yesterday = getLocalDateStr(-1);
+        const [y, m, d] = (dateStr || today).split('-').map(Number);
+        const dateObj = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+        const formatted = dateObj.toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'short',
+          year: dateObj.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined
+        });
+        if (dateStr === today) return `Hoy, ${formatted}`;
+        if (dateStr === yesterday) return `Ayer, ${formatted}`;
+        return formatted;
+      }
+
+      function dateStrToTimestamp(dateStr) {
+        const [y, m, d] = (dateStr || getLocalDateStr(0)).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0).getTime();
+      }
+
+      // =====================================================================
+      // DATOS INICIALES PRECARGADOS (COMPAÑEROS Y RETOS REALISTAS)
+      // =====================================================================
+      function createInitialState() {
+        const d0 = getLocalDateStr(0);
+        const d1 = getLocalDateStr(-1);
+        const d3 = getLocalDateStr(-3);
+        const d5 = getLocalDateStr(-5);
+
+        const users = [
+          {
+            id: 'u_alex',
+            name: 'Álex Navarro',
+            email: 'alex.navarro@gmail.com',
+            workouts: [
+              {
+                id: 'w_alex_1',
+                dateStr: d1,
+                dateLabel: formatDateHuman(d1),
+                createdAt: dateStrToTimestamp(d1),
+                title: 'AMRAP 15: Power Clean & Wall Balls',
+                rawText: 'AMRAP 15: 5 Power Clean, 10 Burpees, 15 Wall Balls, 200m Run',
+                modality: 'Fuerza/Halterofilia',
+                durationMin: 15,
+                exercises: [
+                  { name: 'Power Clean', needsWeight: true, reps: 25, weight: 65 },
+                  { name: 'Wall Balls', needsWeight: true, reps: 75, weight: 9 },
+                  { name: 'Burpees', needsWeight: false, reps: 50, weight: 0 },
+                  { name: 'Carrera (Run)', needsWeight: false, reps: 1000, weight: 0 }
+                ],
+                tonnageKg: 2300,
+                calories: 640,
+                burgers: 1.3,
+                beers: 4.3,
+                muscles: {
+                  quads: 'Muy Intenso',
+                  glutes: 'Muy Intenso',
+                  shoulders: 'Muy Intenso',
+                  core: 'Muy Intenso',
+                  hamstrings: 'Intenso',
+                  lowerBack: 'Intenso',
+                  lats: 'Alto',
+                  chest: 'Intenso',
+                  triceps: 'Alto',
+                  calves: 'Intenso',
+                  biceps: 'Moderado'
+                }
+              },
+              {
+                id: 'w_alex_2',
+                dateStr: d3,
+                dateLabel: formatDateHuman(d3),
+                createdAt: dateStrToTimestamp(d3),
+                title: 'Simulacro Hyrox Completo',
+                rawText: 'Hyrox Sim: 1000m SkiErg, 50m Sled Push, 80m Burpee Broad Jumps, 100 Wall Balls',
+                modality: 'Hyrox/Cardio',
+                durationMin: 38,
+                exercises: [
+                  { name: 'Sled Push', needsWeight: true, reps: 4, weight: 150 },
+                  { name: 'Wall Balls', needsWeight: true, reps: 100, weight: 9 },
+                  { name: 'SkiErg', needsWeight: false, reps: 1000, weight: 0 },
+                  { name: 'Burpees', needsWeight: false, reps: 40, weight: 0 }
+                ],
+                tonnageKg: 1500,
+                calories: 820,
+                burgers: 1.6,
+                beers: 5.5,
+                muscles: {
+                  quads: 'Muy Intenso',
+                  calves: 'Muy Intenso',
+                  lats: 'Muy Intenso',
+                  core: 'Muy Intenso',
+                  shoulders: 'Muy Intenso',
+                  glutes: 'Intenso',
+                  triceps: 'Intenso',
+                  chest: 'Intenso',
+                  hamstrings: 'Moderado',
+                  lowerBack: 'Leve',
+                  biceps: 'Leve'
+                }
+              }
+            ]
+          },
+          {
+            id: 'u_laura',
+            name: 'Laura Méndez',
+            email: 'laura.mendez@gmail.com',
+            workouts: [
+              {
+                id: 'w_laura_1',
+                dateStr: d0,
+                dateLabel: formatDateHuman(d0),
+                createdAt: dateStrToTimestamp(d0),
+                title: 'For Time 21-15-9 Dumbbell Snatch & Pull-ups',
+                rawText: 'For Time: 21-15-9 Dumbbell Snatch y Pull-ups',
+                modality: 'Fuerza/Halterofilia',
+                durationMin: 14,
+                exercises: [
+                  { name: 'Dumbbell Snatch', needsWeight: true, reps: 45, weight: 17.5 },
+                  { name: 'Pull-Ups / Gimnásticos', needsWeight: false, reps: 45, weight: 0 }
+                ],
+                tonnageKg: 788,
+                calories: 520,
+                burgers: 1.0,
+                beers: 3.5,
+                muscles: {
+                  shoulders: 'Muy Intenso',
+                  lats: 'Muy Intenso',
+                  biceps: 'Muy Intenso',
+                  core: 'Intenso',
+                  glutes: 'Intenso',
+                  hamstrings: 'Intenso',
+                  lowerBack: 'Alto',
+                  quads: 'Alto',
+                  chest: 'Leve',
+                  triceps: 'Leve',
+                  calves: 'Leve'
+                }
+              },
+              {
+                id: 'w_laura_2',
+                dateStr: d5,
+                dateLabel: formatDateHuman(d5),
+                createdAt: dateStrToTimestamp(d5),
+                title: 'Fuerza Deadlift & Farmers Carry',
+                rawText: '4 rondas de 12 Deadlift + 200m Farmers Carry',
+                modality: 'Fuerza/Halterofilia',
+                durationMin: 24,
+                exercises: [
+                  { name: 'Deadlift', needsWeight: true, reps: 48, weight: 85 },
+                  { name: 'Farmers Carry', needsWeight: true, reps: 4, weight: 20 }
+                ],
+                tonnageKg: 4160,
+                calories: 590,
+                burgers: 1.2,
+                beers: 3.9,
+                muscles: {
+                  hamstrings: 'Muy Intenso',
+                  glutes: 'Muy Intenso',
+                  lowerBack: 'Muy Intenso',
+                  core: 'Muy Intenso',
+                  lats: 'Intenso',
+                  calves: 'Alto',
+                  shoulders: 'Alto',
+                  quads: 'Moderado',
+                  chest: 'Leve',
+                  triceps: 'Leve',
+                  biceps: 'Moderado'
+                }
+              }
+            ]
+          },
+          {
+            id: 'u_marcos',
+            name: 'Marcos Serrano',
+            email: 'marcos.serrano@gmail.com',
+            workouts: [
+              {
+                id: 'w_marcos_1',
+                dateStr: d1,
+                dateLabel: formatDateHuman(d1),
+                createdAt: dateStrToTimestamp(d1),
+                title: 'WOD Pesado Power Clean & Deadlift',
+                rawText: '5 Rondas: 6 Power Clean, 8 Deadlift, 200m Run',
+                modality: 'Fuerza/Halterofilia',
+                durationMin: 22,
+                exercises: [
+                  { name: 'Power Clean', needsWeight: true, reps: 30, weight: 75 },
+                  { name: 'Deadlift', needsWeight: true, reps: 40, weight: 110 },
+                  { name: 'Carrera (Run)', needsWeight: false, reps: 1000, weight: 0 }
+                ],
+                tonnageKg: 6650,
+                calories: 760,
+                burgers: 1.5,
+                beers: 5.1,
+                muscles: {
+                  hamstrings: 'Muy Intenso',
+                  glutes: 'Muy Intenso',
+                  lowerBack: 'Muy Intenso',
+                  quads: 'Intenso',
+                  lats: 'Intenso',
+                  core: 'Intenso',
+                  calves: 'Muy Intenso',
+                  shoulders: 'Alto',
+                  biceps: 'Moderado',
+                  chest: 'Leve',
+                  triceps: 'Leve'
+                }
+              }
+            ]
+          }
+        ];
+
+        const challenges = [
+          {
+            id: 'ch_burgers_month',
+            title: 'La Hamburguesada del Mes',
+            mode: 'group_coop',
+            metric: 'burgers',
+            target: 30,
+            period: 'month',
+            description: 'Meta cooperativa grupal: acumular 30 hamburguesas quemadas entre todos este mes antes de la cena del box.'
+          },
+          {
+            id: 'ch_beers_month',
+            title: 'La Ronda del Mes (Barril Colectivo)',
+            mode: 'group_coop',
+            metric: 'beers',
+            target: 80,
+            period: 'month',
+            description: 'Objetivo colectivo de cervezas quemadas (150 kcal por caña). ¡Cada sesión llena el barril del equipo!'
+          },
+          {
+            id: 'ch_weekly_sessions',
+            title: 'Constancia Pro 18: Mínimo 4 sesiones/semana',
+            mode: 'weekly_min',
+            metric: 'sessions',
+            target: 4,
+            period: 'week',
+            description: 'Reto de regularidad: cada compañero debe completar al menos 4 sesiones esta semana. ¡Quien falle paga las cañas!'
+          }
+        ];
+
+        return {
+          currentUserId: null,
+          users,
+          challenges
+        };
+      }
+
+      // =====================================================================
+      // ESTADO EN MEMORIA Y PERSISTENCIA EN LOCALSTORAGE
+      // =====================================================================
+      let state = loadState();
+      let activeTab = 'log';
+      let selectedDateStr = getLocalDateStr(0);
+      let pendingAnalysis = null;
+      let latestWorkoutId = null;
+      let historySelectedWorkoutId = null;
+      let analyticsPeriod = 'weekly';
+      let comparingFriendId = null;
+      let deleteTargetWorkoutId = null;
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Ignorar errores de almacenamiento
+        }
+        const initial = createInitialState();
+        saveState(initial);
+        return initial;
+      }
+
+      function saveState(nextState = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (e) {
+          // Ignorar
+        }
+      }
+
+      function getCurrentUser() {
+        return state.users.find((u) => u.id === state.currentUserId) || null;
+      }
+
+      function showToast(message, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.className = 'toast-box' + (isError ? ' error' : '');
+        setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3600);
+      }
+
+      // =====================================================================
+      // MOTOR DE INTELIGENCIA ARTIFICIAL LOCAL (DETECCIÓN + CÁLCULO)
+      // =====================================================================
+      function analyzeWorkoutText(rawText) {
+        const lower = rawText.toLowerCase();
+        const detected = [];
+
+        EXERCISE_KB.forEach((item) => {
+          const matched = item.patterns.some((p) => lower.includes(p));
+          if (matched && !detected.some((d) => d.name === item.name)) {
+            // Intentar detectar si el usuario ya escribió un número de repeticiones cerca
+            let reps = item.defaultReps;
+            if (lower.includes('21-15-9')) reps = 45;
+            else if (lower.includes('100 wall ball')) reps = 100;
+
+            detected.push({
+              name: item.name,
+              needsWeight: item.needsWeight,
+              reps,
+              suggestedKg: item.suggestedKg,
+              modality: item.modality,
+              muscles: item.muscles
+            });
+          }
+        });
+
+        // Si el usuario introdujo un texto libre sin palabras clave exactas
+        if (detected.length === 0) {
+          detected.push({
+            name: 'Ejercicio Principal con Carga',
+            needsWeight: true,
+            reps: 30,
+            suggestedKg: 20,
+            modality: 'Fuerza/Halterofilia',
+            muscles: {
+              quads: 'Intenso',
+              glutes: 'Intenso',
+              shoulders: 'Intenso',
+              core: 'Muy Intenso',
+              lats: 'Alto',
+              hamstrings: 'Moderado',
+              lowerBack: 'Moderado',
+              chest: 'Moderado',
+              triceps: 'Moderado',
+              biceps: 'Leve',
+              calves: 'Moderado'
+            }
+          });
+        }
+
+        // Estimar duración
+        let durationMin = 20;
+        const amrapMatch = lower.match(/amrap\s*(\d+)/);
+        const emomMatch = lower.match(/emom\s*(\d+)/);
+        if (amrapMatch) durationMin = Number(amrapMatch[1]);
+        else if (emomMatch) durationMin = Number(emomMatch[1]);
+        else if (lower.includes('hyrox')) durationMin = 40;
+        else if (lower.includes('21-15-9')) durationMin = 12;
+
+        // Modalidad predominante
+        const modalityCounts = {};
+        detected.forEach((d) => {
+          modalityCounts[d.modality] = (modalityCounts[d.modality] || 0) + 1;
+        });
+        const modality =
+          Object.entries(modalityCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Hyrox/Cardio';
+
+        const title =
+          rawText.trim().length > 44
+            ? rawText.trim().slice(0, 44) + '...'
+            : rawText.trim();
+
+        return {
+          title,
+          rawText: rawText.trim(),
+          modality,
+          durationMin,
+          exercises: detected
+        };
+      }
+
+      function calculateSessionMetrics(analysis, confirmedWeights, durationMin) {
+        let tonnageKg = 0;
+        const finalExercises = analysis.exercises.map((ex) => {
+          const w = ex.needsWeight ? Math.max(0, Number(confirmedWeights[ex.name] || 0)) : 0;
+          tonnageKg += w * (ex.reps || 1);
+          return {
+            name: ex.name,
+            needsWeight: ex.needsWeight,
+            reps: ex.reps || 1,
+            weight: w
+          };
+        });
+
+        // Combinar mapa de calor muscular tomando la máxima intensidad alcanzada en cada grupo
+        const mergedMuscles = {
+          quads: 'Sin trabajo',
+          hamstrings: 'Sin trabajo',
+          glutes: 'Sin trabajo',
+          core: 'Moderado',
+          shoulders: 'Sin trabajo',
+          lats: 'Sin trabajo',
+          lowerBack: 'Sin trabajo',
+          chest: 'Sin trabajo',
+          triceps: 'Sin trabajo',
+          biceps: 'Sin trabajo',
+          calves: 'Sin trabajo'
+        };
+
+        analysis.exercises.forEach((ex) => {
+          Object.entries(ex.muscles || {}).forEach(([mKey, level]) => {
+            if ((INTENSITY_RANK[level] || 0) > (INTENSITY_RANK[mergedMuscles[mKey]] || 0)) {
+              mergedMuscles[mKey] = level;
+            }
+          });
+        });
+
+        // Cálculo calórico realista según duración + intensidad metabólica + tonelaje
+        const dur = Math.max(5, Number(durationMin || analysis.durationMin || 20));
+        const rawCalories = dur * 14.5 + tonnageKg * 0.042 + finalExercises.length * 28;
+        const calories = Math.round(Math.max(160, Math.min(1650, rawCalories)));
+        const burgers = Number((calories / KCAL_BURGER).toFixed(1));
+        const beers = Number((calories / KCAL_BEER).toFixed(1));
+
+        return {
+          exercises: finalExercises,
+          tonnageKg: Math.round(tonnageKg),
+          durationMin: dur,
+          calories,
+          burgers,
+          beers,
+          muscles: mergedMuscles
+        };
+      }
+
+      // =====================================================================
+      // CÁLCULO DINÁMICO DE PRs Y MÉTRICAS ACUMULADAS
+      // =====================================================================
+      function computeUserPRs(user) {
+        const prMap = {};
+        const sortedAsc = [...(user?.workouts || [])].sort(
+          (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
+        );
+
+        sortedAsc.forEach((w) => {
+          (w.exercises || []).forEach((ex) => {
+            const weight = Number(ex.weight || 0);
+            if (ex.needsWeight && weight > 0) {
+              const key = ex.name.toLowerCase().trim();
+              if (!prMap[key] || weight > prMap[key].maxWeight) {
+                prMap[key] = {
+                  name: ex.name,
+                  maxWeight: weight,
+                  dateLabel: w.dateLabel,
+                  dateStr: w.dateStr
+                };
+              }
+            }
+          });
+        });
+        return prMap;
+      }
+
+      function computeUserTotals(user) {
+        const list = user?.workouts || [];
+        const calories = list.reduce((s, w) => s + Number(w.calories || 0), 0);
+        const burgers = Number((calories / KCAL_BURGER).toFixed(1));
+        const beers = Number((calories / KCAL_BEER).toFixed(1));
+        const tonnage = list.reduce((s, w) => s + Number(w.tonnageKg || 0), 0);
+        return {
+          calories,
+          burgers,
+          beers,
+          tonnage,
+          sessions: list.length
+        };
+      }
+
+      // =====================================================================
+      // COMPONENTE SVG ANATÓMICO (MAPA DE CALOR MUSCULAR FRONTAL Y TRASERO)
+      // =====================================================================
+      function buildMuscleHeatmapSVG(muscles = {}) {
+        const col = (key) => INTENSITY_COLORS[muscles[key] || 'Sin trabajo'] || '#1E293B';
+
+        return `
+          <div class="heatmap-box">
+            <div class="heatmap-bodies">
+              <!-- VISTA FRONTAL -->
+              <div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+                  Vista Frontal
+                </div>
+                <svg viewBox="0 0 180 330" style="width: 100%; height: auto; max-width: 165px;">
+                  <!-- Cabeza y cuello -->
+                  <circle cx="90" cy="24" r="15" fill="#334155" />
+                  <rect x="82" y="39" width="16" height="11" rx="4" fill="#334155" />
+                  <!-- Hombros -->
+                  <ellipse cx="53" cy="64" rx="13" ry="15" fill="${col('shoulders')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <ellipse cx="127" cy="64" rx="13" ry="15" fill="${col('shoulders')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Pecho -->
+                  <path d="M64 54 Q90 60 90 83 L65 83 Q60 68 64 54 Z" fill="${col('chest')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M116 54 Q90 60 90 83 L115 83 Q120 68 116 54 Z" fill="${col('chest')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Bíceps -->
+                  <rect x="38" y="80" width="13" height="35" rx="6" fill="${col('biceps')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <rect x="129" y="80" width="13" height="35" rx="6" fill="${col('biceps')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Antebrazos -->
+                  <rect x="35" y="118" width="11" height="36" rx="5" fill="#334155" />
+                  <rect x="134" y="118" width="11" height="36" rx="5" fill="#334155" />
+                  <!-- Core / Abdomen -->
+                  <rect x="69" y="85" width="42" height="56" rx="8" fill="${col('core')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <line x1="90" y1="85" x2="90" y2="141" stroke="#0B0F17" stroke-width="1.5" />
+                  <line x1="69" y1="104" x2="111" y2="104" stroke="#0B0F17" stroke-width="1.5" />
+                  <line x1="69" y1="122" x2="111" y2="122" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Cadera -->
+                  <path d="M66 143 L114 143 L118 162 L62 162 Z" fill="#334155" />
+                  <!-- Cuádriceps -->
+                  <path d="M62 164 L87 164 L84 235 L65 235 Z" fill="${col('quads')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M93 164 L118 164 L115 235 L96 235 Z" fill="${col('quads')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Rodillas -->
+                  <circle cx="75" cy="242" r="7" fill="#334155" />
+                  <circle cx="105" cy="242" r="7" fill="#334155" />
+                  <!-- Gemelos -->
+                  <path d="M66 251 L83 251 L80 310 L69 310 Z" fill="${col('calves')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M97 251 L114 251 L111 310 L100 310 Z" fill="${col('calves')}" stroke="#0B0F17" stroke-width="1.5" />
+                </svg>
+              </div>
+
+              <!-- VISTA TRASERA -->
+              <div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+                  Vista Trasera
+                </div>
+                <svg viewBox="0 0 180 330" style="width: 100%; height: auto; max-width: 165px;">
+                  <circle cx="90" cy="24" r="15" fill="#334155" />
+                  <rect x="82" y="39" width="16" height="11" rx="4" fill="#334155" />
+                  <!-- Hombros -->
+                  <ellipse cx="53" cy="64" rx="13" ry="15" fill="${col('shoulders')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <ellipse cx="127" cy="64" rx="13" ry="15" fill="${col('shoulders')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Espalda / Dorsales -->
+                  <path d="M64 52 L116 52 L110 108 L70 108 Z" fill="${col('lats')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <line x1="90" y1="52" x2="90" y2="108" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Tríceps -->
+                  <rect x="38" y="80" width="13" height="35" rx="6" fill="${col('triceps')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <rect x="129" y="80" width="13" height="35" rx="6" fill="${col('triceps')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Antebrazos -->
+                  <rect x="35" y="118" width="11" height="36" rx="5" fill="#334155" />
+                  <rect x="134" y="118" width="11" height="36" rx="5" fill="#334155" />
+                  <!-- Lumbar -->
+                  <rect x="72" y="109" width="36" height="30" rx="6" fill="${col('lowerBack')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Glúteos -->
+                  <path d="M63 141 L90 141 L90 174 L61 170 Z" fill="${col('glutes')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M90 141 L117 141 L119 170 L90 174 Z" fill="${col('glutes')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Isquiotibiales -->
+                  <path d="M63 176 L87 176 L84 237 L66 237 Z" fill="${col('hamstrings')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M93 176 L117 176 L114 237 L96 237 Z" fill="${col('hamstrings')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <!-- Gemelos -->
+                  <path d="M65 247 L84 247 L81 310 L68 310 Z" fill="${col('calves')}" stroke="#0B0F17" stroke-width="1.5" />
+                  <path d="M96 247 L115 247 L112 310 L99 310 Z" fill="${col('calves')}" stroke="#0B0F17" stroke-width="1.5" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- LEYENDA EXACTA -->
+            <div class="heatmap-legend">
+              ${['Muy Intenso', 'Intenso', 'Alto', 'Moderado', 'Leve']
+                .map(
+                  (lvl) => `
+                  <span style="display: inline-flex; align-items: center; gap: 5px;">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background: ${INTENSITY_COLORS[lvl]};"></span>
+                    <span>${lvl}</span>
+                  </span>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // TARJETA RESUMEN COMPLETA DE UNA SESIÓN
+      // =====================================================================
+      function renderWorkoutSummaryHTML(workout, showCloseBtn = false) {
+        if (!workout) return '';
+
+        const activeMuscles = Object.entries(workout.muscles || {})
+          .filter(([, level]) => level && level !== 'Sin trabajo')
+          .sort((a, b) => (INTENSITY_RANK[b[1]] || 0) - (INTENSITY_RANK[a[1]] || 0));
+
+        const exercisesBadges = (workout.exercises || [])
+          .map(
+            (ex) => `
+            <span class="badge ${ex.weight > 0 ? 'badge-orange' : 'badge-emerald'}">
+              ${ex.weight > 0 ? '🏋️' : '⚡'} ${escapeHtml(ex.name)} ${ex.weight > 0 ? `(${ex.weight} kg)` : ''}
+            </span>
+          `
+          )
+          .join('');
+
+        return `
+          <div class="card" style="border-color: var(--border-light);">
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge badge-emerald">✅ Sesión Registrada</span>
+                  <span style="font-size: 12px; font-weight: 700; color: var(--accent);">📅 ${escapeHtml(workout.dateLabel)}</span>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-top: 6px;">${escapeHtml(workout.title)}</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">${escapeHtml(workout.rawText)}</p>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn-danger" data-delete-workout="${workout.id}" title="Eliminar entrenamiento">
+                  <span>🗑️ Eliminar</span>
+                </button>
+                ${
+                  showCloseBtn
+                    ? `<button type="button" class="btn-secondary" id="close-history-detail-btn" style="padding: 7px 11px;">✕</button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- EJERCICIOS Y PESOS -->
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+              ${exercisesBadges}
+            </div>
+
+            <!-- ANÁLISIS MUSCULAR Y MAPA DE CALOR -->
+            <div class="summary-layout">
+              <div>
+                <h4 style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; margin-bottom: 10px;">
+                  Grupos Musculares Trabajados
+                </h4>
+                ${activeMuscles
+                  .map(
+                    ([mKey, lvl]) => `
+                    <div class="muscle-list-item">
+                      <span style="font-weight: 600;">
+                        <span class="intensity-dot" style="background: ${INTENSITY_COLORS[lvl]};"></span>
+                        ${MUSCLE_NAMES[mKey] || mKey}
+                      </span>
+                      <span style="font-size: 11px; font-weight: 800; color: ${INTENSITY_COLORS[lvl]};">
+                        ${lvl}
+                      </span>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>
+
+              <div>
+                ${buildMuscleHeatmapSVG(workout.muscles)}
+
+                <!-- MÉTRICAS DE LA SESIÓN -->
+                <div class="grid-3" style="margin-top: 12px; text-align: center;">
+                  <div class="card-elevated" style="padding: 10px;">
+                    <div style="font-size: 11px; color: var(--text-muted);">Gasto Calórico</div>
+                    <div style="font-size: 18px; font-weight: 900; color: #FFF;">${workout.calories} kcal</div>
+                  </div>
+                  <div class="card-elevated" style="padding: 10px;">
+                    <div style="font-size: 11px; color: var(--text-muted);">Tonelaje</div>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--secondary);">${workout.tonnageKg} kg</div>
+                  </div>
+                  <div class="card-elevated" style="padding: 10px;">
+                    <div style="font-size: 11px; color: var(--text-muted);">Duración</div>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--accent);">${workout.durationMin} min</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BANNER DOBLE DE HAMBURGUESAS Y CERVEZAS -->
+            <div class="fun-equivalence-banner">
+              <div class="fun-stat">
+                <span class="fun-emoji">🍔</span>
+                <div style="text-align: left;">
+                  <div style="font-size: 19px; font-weight: 900; color: #FB923C;">
+                    ${Number(workout.burgers).toFixed(1)} hamburguesas
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-muted);">
+                    Equivalencia energética (500 kcal/ud)
+                  </div>
+                </div>
+              </div>
+
+              <div class="fun-stat">
+                <span class="fun-emoji">🍺</span>
+                <div style="text-align: left;">
+                  <div style="font-size: 19px; font-weight: 900; color: #FCD34D;">
+                    ${Number(workout.beers).toFixed(1)} cervezas
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-muted);">
+                    Cañas quemadas en la sesión (150 kcal/caña)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PANTALLA DE ACCESO
+      // =====================================================================
+      function renderAuthScreen() {
+        const listEl = document.getElementById('preset-accounts-list');
+        listEl.innerHTML = state.users
+          .map((u) => {
+            const totals = computeUserTotals(u);
+            return `
+              <button type="button" class="preset-account-btn" data-login-userid="${u.id}">
+                <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                  <div class="avatar-circle">${escapeHtml(u.name[0].toUpperCase())}</div>
+                  <div style="min-width: 0;">
+                    <div style="font-size: 14px; font-weight: 800; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      ${escapeHtml(u.name)}
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      ${escapeHtml(u.email)}
+                    </div>
+                  </div>
+                </div>
+                <span class="badge badge-orange">${totals.sessions} WODs</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PESTAÑA 1: REGISTRAR WOD
+      // =====================================================================
+      function renderLogTab(user) {
+        const dateInput = document.getElementById('workout-date-input');
+        const today = getLocalDateStr(0);
+        const yesterday = getLocalDateStr(-1);
+        dateInput.max = today;
+        dateInput.value = selectedDateStr;
+
+        document.getElementById('date-today-btn').classList.toggle('active', selectedDateStr === today);
+        document.getElementById('date-yesterday-btn').classList.toggle('active', selectedDateStr === yesterday);
+
+        // Renderizar Paso 2 si hay un análisis pendiente de confirmar pesos
+        const step2Card = document.getElementById('step2-weights-card');
+        if (pendingAnalysis) {
+          step2Card.classList.remove('hidden');
+          document.getElementById('step2-title').textContent = pendingAnalysis.title;
+          document.getElementById('step2-subtitle').textContent =
+            `Fecha: ${formatDateHuman(selectedDateStr)} • Modalidad: ${pendingAnalysis.modality}`;
+
+          const currentPRs = computeUserPRs(user);
+          const weightedExercises = pendingAnalysis.exercises.filter((e) => e.needsWeight);
+
+          let inputsHTML = weightedExercises
+            .map((ex) => {
+              const prRecord = currentPRs[ex.name.toLowerCase().trim()];
+              const defaultVal = prRecord ? Math.round(prRecord.maxWeight * 0.85) : ex.suggestedKg;
+              return `
+                <div class="card-elevated">
+                  <label style="font-size: 14px; font-weight: 800; display: block; margin-bottom: 4px;">
+                    🏋️ ¿Qué peso has cogido para ${escapeHtml(ex.name)}?
+                  </label>
+                  <div style="font-size: 11px; color: ${prRecord ? '#FCD34D' : 'var(--text-muted)'}; margin-bottom: 8px;">
+                    ${prRecord ? `Tu récord máximo (PR) actual: ${prRecord.maxWeight} kg` : `Carga sugerida habitual: ${ex.suggestedKg} kg`}
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="number" step="0.5" min="0" class="input-field step2-weight-input" data-ex-name="${escapeHtml(ex.name)}" value="${defaultVal}" />
+                    <span style="font-weight: 800; color: var(--text-muted);">kg</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          inputsHTML += `
+            <div class="card-elevated">
+              <label style="font-size: 14px; font-weight: 800; display: block; margin-bottom: 4px;">
+                ⏱️ Duración total de la sesión
+              </label>
+              <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+                Ajusta los minutos efectivos entrenados
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input type="number" min="1" max="240" id="step2-duration-input" class="input-field" value="${pendingAnalysis.durationMin}" />
+                <span style="font-weight: 800; color: var(--text-muted);">min</span>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('step2-inputs-grid').innerHTML = inputsHTML;
+        } else {
+          step2Card.classList.add('hidden');
+        }
+
+        // Mostrar tarjeta resumen del entrenamiento recién creado o el último
+        const sortedWorkouts = [...user.workouts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const targetWorkout =
+          sortedWorkouts.find((w) => w.id === latestWorkoutId) || sortedWorkouts[0] || null;
+
+        document.getElementById('latest-summary-container').innerHTML = targetWorkout
+          ? renderWorkoutSummaryHTML(targetWorkout, false)
+          : '';
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PESTAÑA 2: HISTORIAL Y RÉCORDS PERSONALES (PRs)
+      // =====================================================================
+      function renderHistoryTab(user) {
+        const prMap = computeUserPRs(user);
+        const searchFilter = (document.getElementById('pr-search-input').value || '').toLowerCase();
+        const prEntries = Object.values(prMap).filter((p) =>
+          p.name.toLowerCase().includes(searchFilter)
+        );
+
+        const prsGrid = document.getElementById('prs-grid');
+        if (prEntries.length === 0) {
+          prsGrid.innerHTML = `
+            <div class="card-elevated" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-size: 13px;">
+              Aún no hay PRs registrados con ese filtro. Registra entrenamientos con cargas para ver tus marcas máximas.
+            </div>
+          `;
+        } else {
+          prsGrid.innerHTML = prEntries
+            .map(
+              (pr) => `
+              <div class="card-elevated" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                  <div>
+                    <span class="badge badge-amber">PR Histórico</span>
+                    <div style="font-size: 16px; font-weight: 800; margin-top: 6px;">${escapeHtml(pr.name)}</div>
+                  </div>
+                  <div style="font-size: 24px; font-weight: 900; color: var(--accent);">
+                    ${pr.maxWeight} <span style="font-size: 12px; color: var(--text-muted);">kg</span>
+                  </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);">
+                  Logrado el ${escapeHtml(pr.dateLabel)}
+                </div>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        // Detalle desplegado si el usuario seleccionó un entreno
+        const detailContainer = document.getElementById('history-detail-container');
+        const selectedW = user.workouts.find((w) => w.id === historySelectedWorkoutId);
+        detailContainer.innerHTML = selectedW ? renderWorkoutSummaryHTML(selectedW, true) : '';
+
+        // Lista cronológica
+        const sortedWorkouts = [...user.workouts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const historyList = document.getElementById('history-list');
+
+        if (sortedWorkouts.length === 0) {
+          historyList.innerHTML = `
+            <div class="card-elevated" style="text-align: center; color: var(--text-muted); font-size: 13px;">
+              No tienes sesiones registradas todavía. ¡Ve a "Registrar WOD" para empezar!
+            </div>
+          `;
+        } else {
+          historyList.innerHTML = sortedWorkouts
+            .map(
+              (w) => `
+              <div class="card-elevated" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;" data-select-history="${w.id}">
+                <div style="min-width: 200px; flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                    <span style="font-size: 12px; font-weight: 800; color: var(--accent);">📅 ${escapeHtml(w.dateLabel)}</span>
+                    <span class="badge badge-emerald">${escapeHtml(w.modality)}</span>
+                  </div>
+                  <div style="font-size: 15px; font-weight: 800;">${escapeHtml(w.title)}</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">${escapeHtml(w.rawText)}</div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <div style="text-align: right;">
+                    <div style="font-size: 14px; font-weight: 900;">${w.calories} kcal</div>
+                    <div style="font-size: 12px; font-weight: 700; color: #FDBA74;">
+                      🍔 ${Number(w.burgers).toFixed(1)} • <span style="color: #FCD34D;">🍺 ${Number(w.beers).toFixed(1)}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-danger" data-delete-workout="${w.id}" title="Eliminar entrenamiento">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PESTAÑA 3: ANALÍTICAS (GRÁFICAS SVG NÍTIDAS)
+      // =====================================================================
+      function renderAnalyticsTab(user) {
+        document.querySelectorAll('#view-analytics [data-period]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.period === analyticsPeriod);
+        });
+
+        const now = Date.now();
+        const dayMs = 86400000;
+        const cutoff =
+          analyticsPeriod === 'weekly'
+            ? now - 7 * dayMs
+            : analyticsPeriod === 'monthly'
+            ? now - 30 * dayMs
+            : now - 365 * dayMs;
+
+        const filtered = user.workouts
+          .filter((w) => (w.createdAt || 0) >= cutoff)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        const totalKcal = filtered.reduce((s, w) => s + Number(w.calories || 0), 0);
+        const totalBurgers = Number((totalKcal / KCAL_BURGER).toFixed(1));
+        const totalBeers = Number((totalKcal / KCAL_BEER).toFixed(1));
+        const totalTonnage = filtered.reduce((s, w) => s + Number(w.tonnageKg || 0), 0);
+
+        document.getElementById('analytics-kpis').innerHTML = `
+          <div class="card-elevated">
+            <div style="font-size: 11px; color: var(--text-muted);">Calorías Totales</div>
+            <div style="font-size: 20px; font-weight: 900; margin-top: 4px;">${totalKcal.toLocaleString()} kcal</div>
+          </div>
+          <div class="card-elevated" style="border-color: rgba(249, 115, 22, 0.4);">
+            <div style="font-size: 11px; color: #FDBA74;">Hamburguesas</div>
+            <div style="font-size: 20px; font-weight: 900; color: #FB923C; margin-top: 4px;">🍔 ${totalBurgers}</div>
+          </div>
+          <div class="card-elevated" style="border-color: rgba(245, 158, 11, 0.4);">
+            <div style="font-size: 11px; color: #FCD34D;">Cervezas Ganadas</div>
+            <div style="font-size: 20px; font-weight: 900; color: #FBBF24; margin-top: 4px;">🍺 ${totalBeers}</div>
+          </div>
+          <div class="card-elevated">
+            <div style="font-size: 11px; color: var(--text-muted);">Sesiones</div>
+            <div style="font-size: 20px; font-weight: 900; color: var(--secondary); margin-top: 4px;">${filtered.length} WODs</div>
+          </div>
+          <div class="card-elevated">
+            <div style="font-size: 11px; color: var(--text-muted);">Tonelaje Movido</div>
+            <div style="font-size: 20px; font-weight: 900; margin-top: 4px;">${totalTonnage.toLocaleString()} kg</div>
+          </div>
+        `;
+
+        // Agrupar datos para las gráficas SVG
+        const grouped = {};
+        filtered.forEach((w) => {
+          const d = new Date(w.createdAt || now);
+          const lbl =
+            analyticsPeriod === 'annual'
+              ? d.toLocaleDateString('es-ES', { month: 'short' })
+              : d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+          if (!grouped[lbl]) {
+            grouped[lbl] = { label: lbl, kcal: 0, burgers: 0, beers: 0 };
+          }
+          grouped[lbl].kcal += Number(w.calories || 0);
+          grouped[lbl].burgers = Number((grouped[lbl].burgers + Number(w.burgers || 0)).toFixed(1));
+          grouped[lbl].beers = Number((grouped[lbl].beers + Number(w.beers || 0)).toFixed(1));
+        });
+
+        const points = Object.values(grouped);
+
+        // Gráfica 1: Barras SVG de Calorías
+        const kcalEl = document.getElementById('chart-calories-svg');
+        if (points.length === 0) {
+          kcalEl.innerHTML = `<p style="font-size: 13px; color: var(--text-muted); padding: 30px 0; text-align: center;">Sin sesiones en este período.</p>`;
+        } else {
+          const maxKcal = Math.max(...points.map((p) => p.kcal), 100);
+          const svgW = 440;
+          const svgH = 190;
+          const slotW = svgW / points.length;
+          const barW = Math.min(42, slotW * 0.55);
+
+          const bars = points
+            .map((p, i) => {
+              const barH = Math.max(8, (p.kcal / maxKcal) * 125);
+              const x = i * slotW + (slotW - barW) / 2;
+              const y = 150 - barH;
+              return `
+                <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#F97316" />
+                <text x="${x + barW / 2}" y="${y - 6}" fill="#F8FAFC" font-size="10" font-weight="700" text-anchor="middle">${p.kcal}</text>
+                <text x="${x + barW / 2}" y="172" fill="#94A3B8" font-size="10" text-anchor="middle">${escapeHtml(p.label)}</text>
+              `;
+            })
+            .join('');
+
+          kcalEl.innerHTML = `
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; height: auto;">
+              <line x1="0" y1="150" x2="${svgW}" y2="150" stroke="#263248" stroke-width="1.5" />
+              ${bars}
+            </svg>
+          `;
+        }
+
+        // Gráfica 2: Comparativa Hamburguesas vs Cervezas SVG
+        const bbEl = document.getElementById('chart-burgers-beers-svg');
+        if (points.length === 0) {
+          bbEl.innerHTML = `<p style="font-size: 13px; color: var(--text-muted); padding: 30px 0; text-align: center;">Sin datos para comparar.</p>`;
+        } else {
+          const maxVal = Math.max(...points.map((p) => Math.max(p.burgers, p.beers)), 2);
+          const svgW = 440;
+          const svgH = 190;
+          const slotW = svgW / points.length;
+          const bW = Math.min(20, slotW * 0.28);
+
+          const pairBars = points
+            .map((p, i) => {
+              const hBurger = Math.max(6, (p.burgers / maxVal) * 120);
+              const hBeer = Math.max(6, (p.beers / maxVal) * 120);
+              const cx = i * slotW + slotW / 2;
+              return `
+                <rect x="${cx - bW - 2}" y="${150 - hBurger}" width="${bW}" height="${hBurger}" rx="4" fill="#F97316" />
+                <text x="${cx - bW / 2 - 2}" y="${145 - hBurger}" fill="#FDBA74" font-size="9" font-weight="700" text-anchor="middle">${p.burgers}</text>
+                <rect x="${cx + 2}" y="${150 - hBeer}" width="${bW}" height="${hBeer}" rx="4" fill="#FACC15" />
+                <text x="${cx + bW / 2 + 2}" y="${145 - hBeer}" fill="#FEF08A" font-size="9" font-weight="700" text-anchor="middle">${p.beers}</text>
+                <text x="${cx}" y="172" fill="#94A3B8" font-size="10" text-anchor="middle">${escapeHtml(p.label)}</text>
+              `;
+            })
+            .join('');
+
+          bbEl.innerHTML = `
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; height: auto;">
+              <line x1="0" y1="150" x2="${svgW}" y2="150" stroke="#263248" stroke-width="1.5" />
+              ${pairBars}
+            </svg>
+            <div style="display: flex; justify-content: center; gap: 16px; font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+              <span>🟠 Hamburguesas (500 kcal)</span>
+              <span>🟡 Cervezas (150 kcal)</span>
+            </div>
+          `;
+        }
+
+        // Gráfica 3: Distribución por Modalidad
+        const modEl = document.getElementById('chart-modalities-svg');
+        const modCounts = {
+          'Fuerza/Halterofilia': 0,
+          'Hyrox/Cardio': 0,
+          'Gimnásticos': 0
+        };
+        filtered.forEach((w) => {
+          const m = modCounts[w.modality] !== undefined ? w.modality : 'Hyrox/Cardio';
+          modCounts[m] += 1;
+        });
+
+        const totalMods = filtered.length || 1;
+        const modColors = {
+          'Fuerza/Halterofilia': '#F97316',
+          'Hyrox/Cardio': '#10B981',
+          'Gimnásticos': '#38BDF8'
+        };
+
+        modEl.innerHTML = Object.entries(modCounts)
+          .map(([mName, count]) => {
+            const pct = filtered.length === 0 ? 0 : Math.round((count / totalMods) * 100);
+            return `
+              <div style="margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
+                  <span>${mName}</span>
+                  <span style="color: ${modColors[mName]};">${count} sesiones (${pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div style="width: ${pct}%; height: 100%; background: ${modColors[mName]}; border-radius: 999px;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PESTAÑA 4: RETOS CONJUNTOS Y PROPIOS (EDITABLES)
+      // =====================================================================
+      function getPeriodCutoff(period) {
+        if (period === 'all') return 0;
+        const now = new Date();
+        if (period === 'month') {
+          return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0).getTime();
+        }
+        // 'week': Lunes de la semana actual
+        const day = now.getDay();
+        const diff = day === 0 ? 6 : day - 1;
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff, 0, 0, 0).getTime();
+      }
+
+      function computeUserMetricForChallenge(user, metric, period) {
+        const cutoff = getPeriodCutoff(period);
+        const list = (user?.workouts || []).filter((w) => (w.createdAt || 0) >= cutoff);
+
+        if (metric === 'sessions') return list.length;
+        const kcal = list.reduce((s, w) => s + Number(w.calories || 0), 0);
+        if (metric === 'burgers') return Number((kcal / KCAL_BURGER).toFixed(1));
+        if (metric === 'beers') return Number((kcal / KCAL_BEER).toFixed(1));
+        if (metric === 'calories') return Math.round(kcal);
+        if (metric === 'tonnage') return Math.round(list.reduce((s, w) => s + Number(w.tonnageKg || 0), 0));
+        return 0;
+      }
+
+      function renderChallengesTab(currentUser) {
+        const grid = document.getElementById('challenges-grid');
+        const unitMap = {
+          sessions: 'sesiones',
+          burgers: 'hamburguesas 🍔',
+          beers: 'cervezas 🍺',
+          calories: 'kcal',
+          tonnage: 'kg'
+        };
+        const periodMap = {
+          week: 'Esta semana',
+          month: 'Este mes',
+          all: 'Acumulado total'
+        };
+
+        if (state.challenges.length === 0) {
+          grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">No hay retos todavía. Pulsa "+ Crear Reto Propio".</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.challenges
+          .map((ch) => {
+            const target = Math.max(0.1, Number(ch.target || 1));
+            const unit = unitMap[ch.metric] || '';
+            const periodLabel = periodMap[ch.period] || '';
+
+            let progressBlock = '';
+
+            if (ch.mode === 'weekly_min') {
+              // Progreso individual de cada compañero
+              const rows = state.users
+                .map((member) => {
+                  const val = computeUserMetricForChallenge(member, ch.metric, ch.period);
+                  const pct = Math.min(100, Math.round((val / target) * 100));
+                  const done = val >= target;
+                  const isMe = member.id === currentUser.id;
+                  return `
+                    <div class="card-elevated" style="padding: 10px 12px; margin-top: 8px; ${isMe ? 'border-color: var(--accent);' : ''}">
+                      <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                        <span>${escapeHtml(member.name)} ${isMe ? '(Tú)' : ''}</span>
+                        <span style="color: ${done ? 'var(--secondary)' : '#FCD34D'};">
+                          ${done ? `¡Cumplido! ✅ (${val}/${target})` : `${val} / ${target} ${unit}`}
+                        </span>
+                      </div>
+                      <div class="progress-track" style="height: 8px; margin: 6px 0 0;">
+                        <div class="progress-fill" style="width: ${pct}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('');
+
+              progressBlock = `
+                <div style="margin-top: 12px;">
+                  <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">
+                    Progreso individual • ${periodLabel}
+                  </div>
+                  ${rows}
+                </div>
+              `;
+            } else if (ch.mode === 'personal') {
+              const myVal = computeUserMetricForChallenge(currentUser, ch.metric, ch.period);
+              const pct = Math.min(100, Math.round((myVal / target) * 100));
+              progressBlock = `
+                <div style="margin-top: 14px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800;">
+                    <span style="color: var(--accent);">Tu avance: ${myVal} / ${target} ${unit}</span>
+                    <span style="color: var(--secondary);">${pct}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%;"></div>
+                  </div>
+                </div>
+              `;
+            } else {
+              // Meta cooperativa grupal
+              const parts = state.users.map((u) => ({
+                name: u.name,
+                val: computeUserMetricForChallenge(u, ch.metric, ch.period)
+              }));
+              const total = Number(parts.reduce((s, p) => s + p.val, 0).toFixed(1));
+              const pct = Math.min(100, Math.round((total / target) * 100));
+
+              const badges = parts
+                .sort((a, b) => b.val - a.val)
+                .map(
+                  (p) => `
+                  <span class="metric-pill" style="font-size: 11px; padding: 3px 9px;">
+                    ${escapeHtml(p.name.split(' ')[0])}: <strong style="color: var(--accent);">${p.val}</strong>
+                  </span>
+                `
+                )
+                .join('');
+
+              progressBlock = `
+                <div style="margin-top: 14px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800;">
+                    <span style="color: var(--accent);">Grupo: ${total} / ${target} ${unit}</span>
+                    <span style="color: var(--secondary);">${pct}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%;"></div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+                    ${badges}
+                  </div>
+                </div>
+              `;
+            }
+
+            const modeTag =
+              ch.mode === 'weekly_min'
+                ? '📅 Mínimo Semanal'
+                : ch.mode === 'personal'
+                ? '🎯 Objetivo Personal'
+                : '🤝 Reto Grupal';
+
+            return `
+              <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <span class="badge badge-orange">${modeTag} • ${periodLabel}</span>
+                    <div style="display: flex; gap: 6px;">
+                      <button type="button" class="btn-secondary" style="padding: 5px 9px; font-size: 12px;" data-edit-challenge="${ch.id}" title="Editar reto">
+                        ✏️ Editar
+                      </button>
+                      <button type="button" class="btn-danger" style="padding: 5px 9px;" data-delete-challenge="${ch.id}" title="Eliminar reto">
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                  <h3 style="font-size: 18px; font-weight: 800; margin-top: 10px;">${escapeHtml(ch.title)}</h3>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">${escapeHtml(ch.description)}</p>
+                  ${progressBlock}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // =====================================================================
+      // RENDERIZADO DE PESTAÑA 5: COMPAÑEROS Y COMPARATIVA CARA A CARA
+      // =====================================================================
+      function renderFriendsTab(currentUser) {
+        const query = (document.getElementById('friend-search-input').value || '').toLowerCase();
+        const others = state.users.filter(
+          (u) =>
+            u.id !== currentUser.id &&
+            (u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query))
+        );
+
+        const compBox = document.getElementById('friend-comparison-box');
+        const friend = state.users.find((u) => u.id === comparingFriendId);
+
+        if (friend) {
+          compBox.classList.remove('hidden');
+          const myTotals = computeUserTotals(currentUser);
+          const frTotals = computeUserTotals(friend);
+          const myPRs = computeUserPRs(currentUser);
+          const frPRs = computeUserPRs(friend);
+
+          const allExerciseKeys = Array.from(new Set([...Object.keys(myPRs), ...Object.keys(frPRs)]));
+          const prRows =
+            allExerciseKeys.length === 0
+              ? `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Aún no hay PRs para comparar.</td></tr>`
+              : allExerciseKeys
+                  .map((k) => {
+                    const name = myPRs[k]?.name || frPRs[k]?.name || k;
+                    const myW = myPRs[k] ? `${myPRs[k].maxWeight} kg` : '—';
+                    const frW = frPRs[k] ? `${frPRs[k].maxWeight} kg` : '—';
+                    return `
+                      <tr>
+                        <td style="font-weight: 700;">${escapeHtml(name)}</td>
+                        <td style="font-weight: 800; color: var(--accent);">${myW}</td>
+                        <td style="font-weight: 800; color: var(--secondary);">${frW}</td>
+                      </tr>
+                    `;
+                  })
+                  .join('');
+
+          compBox.innerHTML = `
+            <div class="card" style="border-color: var(--secondary);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <h3 style="font-size: 18px; font-weight: 800;">
+                  ⚔️ Comparativa Directa: Tú vs ${escapeHtml(friend.name)}
+                </h3>
+                <button type="button" class="btn-secondary" id="close-comp-btn" style="padding: 6px 10px;">✕ Cerrar</button>
+              </div>
+
+              <div style="overflow-x: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Métrica</th>
+                      <th style="color: var(--accent);">Tú (${escapeHtml(currentUser.name.split(' ')[0])})</th>
+                      <th style="color: var(--secondary);">${escapeHtml(friend.name)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Sesiones Totales</td>
+                      <td style="font-weight: 800;">${myTotals.sessions} WODs</td>
+                      <td style="font-weight: 800;">${frTotals.sessions} WODs</td>
+                    </tr>
+                    <tr>
+                      <td>Calorías Quemadas</td>
+                      <td style="font-weight: 800;">${myTotals.calories.toLocaleString()} kcal</td>
+                      <td style="font-weight: 800;">${frTotals.calories.toLocaleString()} kcal</td>
+                    </tr>
+                    <tr>
+                      <td>Hamburguesas 🍔</td>
+                      <td style="font-weight: 800; color: #FB923C;">🍔 ${myTotals.burgers}</td>
+                      <td style="font-weight: 800; color: #FB923C;">🍔 ${frTotals.burgers}</td>
+                    </tr>
+                    <tr>
+                      <td>Cervezas 🍺</td>
+                      <td style="font-weight: 800; color: #FCD34D;">🍺 ${myTotals.beers}</td>
+                      <td style="font-weight: 800; color: #FCD34D;">🍺 ${frTotals.beers}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="3" style="background: var(--bg-input); font-weight: 800; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">
+                        Comparativa de Pesos Máximos (PRs)
+                      </td>
+                    </tr>
+                    ${prRows}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          compBox.classList.add('hidden');
+        }
+
+        const listGrid = document.getElementById('friends-list-grid');
+        if (others.length === 0) {
+          listGrid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">No se encontraron compañeros con ese nombre o correo.</div>`;
+        } else {
+          listGrid.innerHTML = others
+            .map((u) => {
+              const t = computeUserTotals(u);
+              return `
+                <div class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                  <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <div class="avatar-circle">${escapeHtml(u.name[0].toUpperCase())}</div>
+                    <div style="min-width: 0;">
+                      <div style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${escapeHtml(u.name)}
+                      </div>
+                      <div style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${escapeHtml(u.email)}
+                      </div>
+                      <div style="font-size: 12px; font-weight: 700; margin-top: 4px;">
+                        🍔 ${t.burgers} • 🍺 ${t.beers} • ${t.sessions} WODs
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-primary" style="padding: 9px 14px; font-size: 12px;" data-compare-friend="${u.id}">
+                    Comparar
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      // =====================================================================
+      // RENDERIZADO MAESTRO DE TODA LA APLICACIÓN
+      // =====================================================================
+      function renderApp() {
+        const user = getCurrentUser();
+        const authScreen = document.getElementById('auth-screen');
+        const appShell = document.getElementById('app-shell');
+
+        if (!user) {
+          authScreen.classList.remove('hidden');
+          appShell.classList.add('hidden');
+          renderAuthScreen();
+          return;
+        }
+
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+
+        // Actualizar barra superior
+        const totals = computeUserTotals(user);
+        document.getElementById('header-kcal-pill').textContent = `🔥 ${totals.calories.toLocaleString()} kcal`;
+        document.getElementById('header-burgers-pill').textContent = `🍔 ${totals.burgers}`;
+        document.getElementById('header-beers-pill').textContent = `🍺 ${totals.beers}`;
+        document.getElementById('header-avatar').textContent = user.name[0].toUpperCase();
+        document.getElementById('header-username').textContent = user.name;
+
+        // Actualizar pestañas activas
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === activeTab);
+        });
+
+        ['log', 'history', 'analytics', 'challenges', 'friends'].forEach((tabId) => {
+          document.getElementById(`view-${tabId}`).classList.toggle('hidden', activeTab !== tabId);
+        });
+
+        if (activeTab === 'log') renderLogTab(user);
+        else if (activeTab === 'history') renderHistoryTab(user);
+        else if (activeTab === 'analytics') renderAnalyticsTab(user);
+        else if (activeTab === 'challenges') renderChallengesTab(user);
+        else if (activeTab === 'friends') renderFriendsTab(user);
+      }
+
+      // =====================================================================
+      // GESTIÓN DE EVENTOS DE USUARIO
+      // =====================================================================
+      document.addEventListener('click', (e) => {
+        // 1. Login rápido con cuenta precargada
+        const presetBtn = e.target.closest('[data-login-userid]');
+        if (presetBtn) {
+          state.currentUserId = presetBtn.dataset.loginUserid;
+          saveState();
+          renderApp();
+          showToast('¡Bienvenido a Pro 18!');
+          return;
+        }
+
+        // 2. Cambio de pestaña
+        const tabBtn = e.target.closest('.tab-btn');
+        if (tabBtn) {
+          activeTab = tabBtn.dataset.tab;
+          renderApp();
+          return;
+        }
+
+        // 3. Ejemplos rápidos de WOD
+        const wodChip = e.target.closest('[data-preset]');
+        if (wodChip) {
+          document.getElementById('wod-textarea').value = wodChip.dataset.preset;
+          pendingAnalysis = null;
+          renderApp();
+          return;
+        }
+
+        // 4. Abrir modal de borrado seguro
+        const delWodBtn = e.target.closest('[data-delete-workout]');
+        if (delWodBtn) {
+          e.stopPropagation();
+          deleteTargetWorkoutId = delWodBtn.dataset.deleteWorkout;
+          const user = getCurrentUser();
+          const w = user?.workouts.find((item) => item.id === deleteTargetWorkoutId);
+          if (w) {
+            document.getElementById('delete-modal-text').textContent =
+              `Vas a eliminar "${w.title}" (${w.dateLabel}). Se recalcularán automáticamente tus calorías, hamburguesas, cervezas, gráficas, retos y PRs.`;
+            document.getElementById('delete-modal').classList.remove('hidden');
+          }
+          return;
+        }
+
+        // 5. Seleccionar sesión del historial para ver detalle
+        const histItem = e.target.closest('[data-select-history]');
+        if (histItem) {
+          historySelectedWorkoutId = histItem.dataset.selectHistory;
+          renderApp();
+          return;
+        }
+
+        // 6. Cerrar detalle de historial
+        if (e.target.closest('#close-history-detail-btn')) {
+          historySelectedWorkoutId = null;
+          renderApp();
+          return;
+        }
+
+        // 7. Periodo de analíticas
+        const periodBtn = e.target.closest('[data-period]');
+        if (periodBtn) {
+          analyticsPeriod = periodBtn.dataset.period;
+          renderApp();
+          return;
+        }
+
+        // 8. Editar reto existente
+        const editChBtn = e.target.closest('[data-edit-challenge]');
+        if (editChBtn) {
+          const ch = state.challenges.find((c) => c.id === editChBtn.dataset.editChallenge);
+          if (ch) {
+            document.getElementById('challenge-modal-title').textContent = 'Editar Reto';
+            document.getElementById('challenge-edit-id').value = ch.id;
+            document.getElementById('ch-title').value = ch.title;
+            document.getElementById('ch-mode').value = ch.mode;
+            document.getElementById('ch-metric').value = ch.metric;
+            document.getElementById('ch-target').value = ch.target;
+            document.getElementById('ch-period').value = ch.period;
+            document.getElementById('ch-desc').value = ch.description;
+            document.getElementById('challenge-modal').classList.remove('hidden');
+          }
+          return;
+        }
+
+        // 9. Eliminar reto
+        const delChBtn = e.target.closest('[data-delete-challenge]');
+        if (delChBtn) {
+          state.challenges = state.challenges.filter((c) => c.id !== delChBtn.dataset.deleteChallenge);
+          saveState();
+          renderApp();
+          showToast('Reto eliminado.');
+          return;
+        }
+
+        // 10. Comparar con compañero
+        const compBtn = e.target.closest('[data-compare-friend]');
+        if (compBtn) {
+          comparingFriendId = compBtn.dataset.compareFriend;
+          renderApp();
+          return;
+        }
+
+        if (e.target.closest('#close-comp-btn')) {
+          comparingFriendId = null;
+          renderApp();
+          return;
+        }
+      });
+
+      // Login con Gmail personalizado
+      document.getElementById('custom-gmail-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('login-name').value.trim();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        if (!name || !email) return;
+
+        let existing = state.users.find((u) => u.email.toLowerCase() === email);
+        if (!existing) {
+          existing = {
+            id: 'u_' + Date.now(),
+            name,
+            email,
+            workouts: []
+          };
+          state.users.push(existing);
+        } else {
+          existing.name = name;
+        }
+
+        state.currentUserId = existing.id;
+        saveState();
+        renderApp();
+        showToast(`¡Sesión iniciada como ${name}!`);
+      });
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        state.currentUserId = null;
+        pendingAnalysis = null;
+        saveState();
+        renderApp();
+      });
+
+      // Selector de fecha (Hoy, Ayer, Calendario)
+      document.getElementById('date-today-btn').addEventListener('click', () => {
+        selectedDateStr = getLocalDateStr(0);
+        renderApp();
+      });
+
+      document.getElementById('date-yesterday-btn').addEventListener('click', () => {
+        selectedDateStr = getLocalDateStr(-1);
+        renderApp();
+      });
+
+      document.getElementById('workout-date-input').addEventListener('change', (e) => {
+        const maxToday = getLocalDateStr(0);
+        const val = e.target.value;
+        if (val) {
+          selectedDateStr = val > maxToday ? maxToday : val;
+          renderApp();
+        }
+      });
+
+      // Paso 1 IA: Analizar entreno
+      document.getElementById('analyze-wod-btn').addEventListener('click', () => {
+        const text = document.getElementById('wod-textarea').value.trim();
+        if (!text) {
+          showToast('Escribe primero tu entrenamiento del día.', true);
+          return;
+        }
+        pendingAnalysis = analyzeWorkoutText(text);
+        renderApp();
+      });
+
+      document.getElementById('cancel-step2-btn').addEventListener('click', () => {
+        pendingAnalysis = null;
+        renderApp();
+      });
+
+      // Paso 2 IA: Confirmar pesos y generar resumen + mapa muscular
+      document.getElementById('generate-summary-btn').addEventListener('click', () => {
+        const user = getCurrentUser();
+        if (!user || !pendingAnalysis) return;
+
+        const weightsMap = {};
+        document.querySelectorAll('.step2-weight-input').forEach((inp) => {
+          weightsMap[inp.dataset.exName] = Number(inp.value || 0);
+        });
+
+        const durInput = document.getElementById('step2-duration-input');
+        const durationMin = durInput ? Number(durInput.value || 20) : pendingAnalysis.durationMin;
+
+        const prevPRs = computeUserPRs(user);
+        const metrics = calculateSessionMetrics(pendingAnalysis, weightsMap, durationMin);
+
+        // Detectar si se batió algún PR
+        let achievedNewPR = false;
+        metrics.exercises.forEach((ex) => {
+          if (ex.needsWeight && ex.weight > 0) {
+            const oldMax = prevPRs[ex.name.toLowerCase().trim()]?.maxWeight || 0;
+            if (ex.weight > oldMax) achievedNewPR = true;
+          }
+        });
+
+        const newWorkout = {
+          id: 'w_' + Date.now(),
+          dateStr: selectedDateStr,
+          dateLabel: formatDateHuman(selectedDateStr),
+          createdAt: dateStrToTimestamp(selectedDateStr),
+          title: pendingAnalysis.title,
+          rawText: pendingAnalysis.rawText,
+          modality: pendingAnalysis.modality,
+          ...metrics
+        };
+
+        user.workouts.unshift(newWorkout);
+        latestWorkoutId = newWorkout.id;
+        pendingAnalysis = null;
+        document.getElementById('wod-textarea').value = '';
+        saveState();
+        renderApp();
+
+        showToast(
+          achievedNewPR
+            ? '🏆 ¡Entreno guardado y NUEVO RÉCORD PERSONAL (PR) conseguido!'
+            : '🔥 ¡Resumen y mapa de calor muscular generados!'
+        );
+      });
+
+      // Confirmar borrado seguro
+      document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+        deleteTargetWorkoutId = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+      });
+
+      document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+        const user = getCurrentUser();
+        if (user && deleteTargetWorkoutId) {
+          user.workouts = user.workouts.filter((w) => w.id !== deleteTargetWorkoutId);
+          if (latestWorkoutId === deleteTargetWorkoutId) latestWorkoutId = null;
+          if (historySelectedWorkoutId === deleteTargetWorkoutId) historySelectedWorkoutId = null;
+          saveState();
+          renderApp();
+          showToast('Entrenamiento eliminado y métricas recalculadas.');
+        }
+        deleteTargetWorkoutId = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+      });
+
+      // Filtros en tiempo real (PRs y Compañeros)
+      document.getElementById('pr-search-input').addEventListener('input', () => renderApp());
+      document.getElementById('friend-search-input').addEventListener('input', () => renderApp());
+
+      // Modal Retos (Crear / Editar)
+      document.getElementById('open-new-challenge-btn').addEventListener('click', () => {
+        document.getElementById('challenge-form').reset();
+        document.getElementById('challenge-edit-id').value = '';
+        document.getElementById('challenge-modal-title').textContent = 'Crear Reto Propio';
+        document.getElementById('ch-mode').value = 'weekly_min';
+        document.getElementById('ch-metric').value = 'sessions';
+        document.getElementById('ch-target').value = 4;
+        document.getElementById('ch-period').value = 'week';
+        document.getElementById('challenge-modal').classList.remove('hidden');
+      });
+
+      const closeChallengeModal = () => {
+        document.getElementById('challenge-modal').classList.add('hidden');
+      };
+      document.getElementById('close-challenge-modal-btn').addEventListener('click', closeChallengeModal);
+      document.getElementById('cancel-challenge-modal-btn').addEventListener('click', closeChallengeModal);
+
+      document.getElementById('challenge-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('challenge-edit-id').value;
+        const title = document.getElementById('ch-title').value.trim();
+        const mode = document.getElementById('ch-mode').value;
+        const metric = document.getElementById('ch-metric').value;
+        const target = Math.max(0.1, Number(document.getElementById('ch-target').value || 4));
+        const period = document.getElementById('ch-period').value;
+        const description =
+          document.getElementById('ch-desc').value.trim() ||
+          'Reto personalizado en Pro 18. ¡A darlo todo en cada entrenamiento!';
+
+        if (!title) return;
+
+        if (editId) {
+          const idx = state.challenges.findIndex((c) => c.id === editId);
+          if (idx !== -1) {
+            state.challenges[idx] = { ...state.challenges[idx], title, mode, metric, target, period, description };
+          }
+          showToast('✏️ ¡Reto actualizado!');
+        } else {
+          state.challenges.unshift({
+            id: 'ch_' + Date.now(),
+            title,
+            mode,
+            metric,
+            target,
+            period,
+            description
+          });
+          showToast('🔥 ¡Nuevo reto creado!');
+        }
+
+        saveState();
+        closeChallengeModal();
+        renderApp();
+      });
+
+      // Iniciar aplicación
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
